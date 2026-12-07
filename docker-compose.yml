@@ -1,0 +1,38 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: smartstage-db
+    environment:
+      POSTGRES_DB: ${DB_NAME:-smartstage}
+      POSTGRES_USER: ${DB_USER:-smartstage}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-smartstage}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-smartstage} -d ${DB_NAME:-smartstage}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build: ./backend
+    container_name: smartstage-backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-smartstage}
+      DB_USER: ${DB_USER:-smartstage}
+      DB_PASSWORD: ${DB_PASSWORD:-smartstage}
+      JWT_SECRET: ${JWT_SECRET:-change-me-dev-secret-at-least-32-characters-long}
+    ports:
+      - "8080:8080"
+
+  # frontend:   <- sera ajouté à l'Étape 6 (React / Vite)
+
+volumes:
+  pgdata:

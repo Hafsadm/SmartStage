@@ -1,0 +1,17 @@
+# Maven
+target/
+# Node
+node_modules/
+dist/
+# Secrets
+.env
+# IDE
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+# OS
+.DS_Store
+Thumbs.db

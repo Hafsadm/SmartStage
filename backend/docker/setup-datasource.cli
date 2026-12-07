@@ -1,0 +1,5 @@
+embed-server --server-config=standalone.xml --std-out=echo
+module add --name=org.postgresql --resources=/tmp/postgresql.jar --dependencies=java.sql,javax.transaction.api
+/subsystem=datasources/jdbc-driver=postgresql:add(driver-name=postgresql,driver-module-name=org.postgresql,driver-class-name=org.postgresql.Driver)
+/subsystem=datasources/data-source=SmartStageDS:add(jndi-name=java:jboss/datasources/SmartStageDS,driver-name=postgresql,connection-url="jdbc:postgresql://${env.DB_HOST:postgres}:${env.DB_PORT:5432}/${env.DB_NAME:smartstage}",user-name="${env.DB_USER:smartstage}",password="${env.DB_PASSWORD:smartstage}",enabled=true)
+stop-embedded-server
