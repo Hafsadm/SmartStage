@@ -1,0 +1,362 @@
+[
+  {
+    "titre": "Stage PFE Développeur Full-Stack Java / React",
+    "entreprise": "TechAtlas Solutions",
+    "ville": "Casablanca",
+    "description": "Au sein de notre équipe produit, vous participerez au développement d'une plateforme SaaS B2B avec Java 17, Spring Boot, REST API, PostgreSQL et React. Maîtrise de Git et Docker exigée. Connaissance de TypeScript, Tailwind CSS et CI/CD appréciée.",
+    "urlUnique": "https://smartstage.local/offres/techatlas-fullstack-java-react-01",
+    "emailContact": "recrutement@techatlas.ma",
+    "source": "secours-demo"
+  },
+  {
+    "titre": "Stage Ingénieur Backend Java / Jakarta EE",
+    "entreprise": "Finovatech Maroc",
+    "ville": "Rabat",
+    "description": "Conception et évolution de microservices financiers sous Java, Jakarta EE, WildFly, JPA et PostgreSQL. Tests unitaires avec JUnit et intégration continue Maven. La connaissance de Kubernetes ou Redis serait un plus.",
+    "urlUnique": "https://smartstage.local/offres/finovatech-backend-jakartaee-02",
+    "emailContact": "stages@finovatech.ma",
+    "source": "secours-demo"
+  },
+  {
+    "titre": "Stage Data Scientist — Machine Learning & NLP",
+    "entreprise": "DataPulse Analytics",
+    "ville": "Casablanca",
+    "description": "Développement de modèles prédictifs et d'analyse sémantique en Python avec Pandas, NumPy, Scikit-learn et NLP. Exploitation de bases SQL et PostgreSQL. Des notions en PyTorch ou Docker sont souhaitées.",
+    "urlUnique": "https://smartstage.local/offres/datapulse-ml-nlp-03",
+    "emailContact": "talent@datapulse.ma",
+    "source": "secours-demo"
+  },
+  {
+    "titre": "Stage Développeur Frontend React & TypeScript",
+    "entreprise": "PixelCraft Digital",
+    "ville": "Marrakech",
+    "description": "Création d'interfaces web modernes et accessibles avec React, TypeScript, HTML/CSS et Tailwind CSS, connectées à des REST API. Pratique de Git et Agile/Scrum requise. Next.js est un atout.",
+    "urlUnique": "https://smartstage.local/offres/pixelcraft-frontend-react-04",
+    "emailContact": "hr@pixelcraft.ma",
+    "source": "secours-demo"
+  },
+  {
+    "titre": "Stage Ingénieur DevOps & Cloud AWS",
+    "entreprise": "CloudBridge Maghreb",
+    "ville": "Tanger",
+    "description": "Automatisation du déploiement d'applications conteneurisées avec Docker, Kubernetes, Linux, CI/CD et AWS. Scripting Bash/Python et Git. Une première expérience avec Terraform ou Ansible sera appréciée.",
+    "urlUnique": "https://smartstage.local/offres/cloudbridge-devops-aws-05",
+    "emailContact": "careers@cloudbridge.ma",
+    "source": "secours-demo"
+  },
+  {
+    "titre": "Stage PFE Cybersécurité & Audit Applicatif",
+    "entreprise": "CyberShield Africa",
+    "ville": "Rabat",
+    "description": "Réalisation de tests d'intrusion (Pentest), revue de vulnérabilités OWASP sur applications web, analyse de journaux SIEM et durcissement Linux et réseaux TCP/IP. La maîtrise de Python ou Bash est un plus.",
+    "urlUnique": "https://smartstage.local/offres/cybershield-pentest-owasp-06",
+    "emailContact": "secops-stage@cybershield.ma",
+    "source": "secours-demo"
+  },
+  {
+    "titre": "Stage Développeur Python / Django & FastAPI",
+    "entreprise": "AgriSmart IoT",
+    "ville": "Agadir",
+    "description": "Développement d'API backend performantes en Python, Django et FastAPI pour la collecte de données capteurs. Base de données PostgreSQL et MongoDB, conteneurisation Docker. Git requis. React apprécié.",
+    "urlUnique": "https://smartstage.local/offres/agrismart-python-django-07",
+    "emailContact": "recrutement@agrismart.ma",
+    "source": "secours-demo"
+  },
+  {
+    "titre": "Stage Business Intelligence & Power BI",
+    "entreprise": "Maghreb Retail Group",
+    "ville": "Casablanca",
+    "description": "Modélisation d'entrepôts de données, pipelines ETL et conception de tableaux de bord décisionnels sous Power BI et SQL (Oracle, MySQL). Connaissance de Python ou Tableau serait un atout.",
+    "urlUnique": "https://smartstage.local/offres/mrg-bi-powerbi-08",
+    "emailContact": "bi-stages@maghrebretail.ma",
+    "source": "secours-demo"
+  },
+  {
+    "titre": "Stage Développeur Mobile Flutter",
+    "entreprise": "MobiPay Services",
+    "ville": "Casablanca",
+    "description": "Développement d'une application mobile de paiement et suivi client en Flutter, intégration de REST API et stockage local. Connaissance de Git et Agile/Scrum. Des notions en Android/Kotlin ou Node.js sont appréciées.",
+    "urlUnique": "https://smartstage.local/offres/mobipay-flutter-09",
+    "emailContact": "jobs@mobipay.ma",
+    "source": "secours-demo"
+  },
+  {
+    "titre": "Stage Ingénieur Réseaux & Sécurité Infrastructure",
+    "entreprise": "NetCore Telecom",
+    "ville": "Fès",
+    "description": "Administration d'équipements réseaux Cisco, routage TCP/IP, configuration de pare-feu Fortinet et supervision sous Linux. Notions de cybersécurité et scripting Python appréciées.",
+    "urlUnique": "https://smartstage.local/offres/netcore-reseaux-securite-10",
+    "emailContact": "rh.infra@netcore.ma",
+    "source": "secours-demo"
+  },
+  {
+    "titre": "Stage Développeur Node.js / React (MERN)",
+    "entreprise": "StartLab Studio",
+    "ville": "Casablanca",
+    "description": "Participation à la refonte d'une marketplace avec JavaScript, TypeScript, Node.js, Express.js, MongoDB et React. Versioning Git et méthodologie Agile/Scrum. Docker et GraphQL sont un plus.",
+    "urlUnique": "https://smartstage.local/offres/startlab-mern-11",
+    "emailContact": "hello@startlab.ma",
+    "source": "secours-demo"
+  },
+  {
+    "titre": "Stage Data Engineer — Big Data & Spark",
+    "entreprise": "AtlasData Consulting",
+    "ville": "Rabat",
+    "description": "Construction de pipelines ETL distribués avec Python, Apache Spark, SQL et PostgreSQL pour traiter des volumes Big Data. Expérience souhaitée avec Docker et Azure ou AWS.",
+    "urlUnique": "https://smartstage.local/offres/atlasdata-spark-etl-12",
+    "emailContact": "recrutement@atlasdata.ma",
+    "source": "secours-demo"
+  },
+  {
+    "titre": "Stage PFE Développeur Angular & Spring Boot",
+    "entreprise": "BanqueDirecte IT",
+    "ville": "Casablanca",
+    "description": "Développement d'un portail client bancaire sous Java, Spring Boot, Angular, TypeScript et PostgreSQL. Respect des bonnes pratiques REST API, JUnit et Maven. Connaissance de Docker appréciée.",
+    "urlUnique": "https://smartstage.local/offres/banquedirecte-angular-spring-13",
+    "emailContact": "stage-it@banquedirecte.ma",
+    "source": "secours-demo"
+  },
+  {
+    "titre": "Stage Ingénieur Deep Learning & Computer Vision",
+    "entreprise": "VisionAI Labs",
+    "ville": "Tanger",
+    "description": "Entraînement et optimisation de modèles de détection d'objets en Python, PyTorch, TensorFlow et Computer Vision (OpenCV) pour l'industrie automobile. Linux et Docker appréciés.",
+    "urlUnique": "https://smartstage.local/offres/visionai-cv-deeplearning-14",
+    "emailContact": "ai-team@visionai.ma",
+    "source": "secours-demo"
+  },
+  {
+    "titre": "Stage Développeur .NET / C# & SQL Server",
+    "entreprise": "LogiTrans Systems",
+    "ville": "Kenitra",
+    "description": "Maintenance évolutive et création de nouveaux modules ERP en C#, .NET, REST API et SQL. Utilisation de Git et UML. Connaissance d'Angular ou Azure serait un plus.",
+    "urlUnique": "https://smartstage.local/offres/logitrans-dotnet-15",
+    "emailContact": "rh@logitrans.ma",
+    "source": "secours-demo"
+  },
+  {
+    "titre": "Stage PFE Développeur PHP / Laravel & Vue.js",
+    "entreprise": "EduConnect Maroc",
+    "ville": "Rabat",
+    "description": "Développement de nouvelles fonctionnalités sur notre plateforme e-learning en PHP, Laravel, MySQL et Vue.js. Maîtrise de HTML/CSS, JavaScript et Git. Bootstrap et Docker sont un plus.",
+    "urlUnique": "https://smartstage.local/offres/educonnect-laravel-vue-16",
+    "emailContact": "recrutement@educonnect.ma",
+    "source": "secours-demo"
+  },
+  {
+    "titre": "Stage Ingénieur Cloud Azure & CI/CD",
+    "entreprise": "OptimaCloud Services",
+    "ville": "Casablanca",
+    "description": "Mise en place de chaînes CI/CD automatisées, déploiement sur Microsoft Azure, conteneurisation Docker et Kubernetes, administration Linux. Scripting Python et Terraform appréciés.",
+    "urlUnique": "https://smartstage.local/offres/optimacloud-azure-cicd-17",
+    "emailContact": "devops-stage@optimacloud.ma",
+    "source": "secours-demo"
+  },
+  {
+    "titre": "Stage Développeur Mobile Android / Kotlin",
+    "entreprise": "SanteConnect",
+    "ville": "Marrakech",
+    "description": "Développement d'une application de télémédecine native Android en Kotlin consommant des REST API sécurisées. Git et Agile/Scrum requis. Notions en React Native ou Flutter bienvenues.",
+    "urlUnique": "https://smartstage.local/offres/santeconnect-android-kotlin-18",
+    "emailContact": "mobile@santeconnect.ma",
+    "source": "secours-demo"
+  },
+  {
+    "titre": "Stage Analyste SOC & Cybersécurité",
+    "entreprise": "TrustGuard Cyber",
+    "ville": "Casablanca",
+    "description": "Surveillance des alertes SIEM, investigation d'incidents de sécurité, analyse de trafic réseaux TCP/IP et gestion de pare-feu. Connaissance de Linux et Python appréciée.",
+    "urlUnique": "https://smartstage.local/offres/trustguard-soc-siem-19",
+    "emailContact": "soc-recrutement@trustguard.ma",
+    "source": "secours-demo"
+  },
+  {
+    "titre": "Stage Développeur Backend NestJS & PostgreSQL",
+    "entreprise": "PayFlow Tech",
+    "ville": "Casablanca",
+    "description": "Conception d'API scalables en TypeScript, Node.js, NestJS et PostgreSQL avec cache Redis. Tests automatisés et Docker requis. La connaissance des microservices est un plus.",
+    "urlUnique": "https://smartstage.local/offres/payflow-nestjs-20",
+    "emailContact": "tech-jobs@payflow.ma",
+    "source": "secours-demo"
+  },
+  {
+    "titre": "Stage Data Analyst — Python, SQL & Tableau",
+    "entreprise": "AssurPlus Maroc",
+    "ville": "Casablanca",
+    "description": "Analyse des données sinistres et création de reportings automatisés avec SQL, Python, Pandas et Tableau. Esprit analytique et rigueur. Connaissance de Power BI ou Excel avancé appréciée.",
+    "urlUnique": "https://smartstage.local/offres/assurplus-data-analyst-21",
+    "emailContact": "data-rh@assurplus.ma",
+    "source": "secours-demo"
+  },
+  {
+    "titre": "Stage Consultant Fonctionnel & Technique ERP / SAP",
+    "entreprise": "KPMG Digital Advisory",
+    "ville": "Rabat",
+    "description": "Participation à l'intégration de solutions ERP (SAP / Odoo), rédaction de spécifications UML, requêtage SQL et accompagnement en mode Agile/Scrum. Des bases en Python ou Java sont un plus.",
+    "urlUnique": "https://smartstage.local/offres/kpmg-erp-sap-22",
+    "emailContact": "campus@digital-advisory.ma",
+    "source": "secours-demo"
+  },
+  {
+    "titre": "Stage Développeur Web Symfony & React",
+    "entreprise": "WebFactory Studio",
+    "ville": "Tanger",
+    "description": "Développement full-stack d'applications de gestion en PHP, Symfony, MySQL et React. Utilisation quotidienne de Git, HTML/CSS et REST API. Docker souhaité.",
+    "urlUnique": "https://smartstage.local/offres/webfactory-symfony-react-23",
+    "emailContact": "stage@webfactory.ma",
+    "source": "secours-demo"
+  },
+  {
+    "titre": "Stage Ingénieur IA Générative & RAG (LLM)",
+    "entreprise": "NovaMind AI",
+    "ville": "Casablanca",
+    "description": "Développement d'assistants intelligents basés sur les LLM et le NLP avec Python, FastAPI, Elasticsearch et Docker. Connaissance de PyTorch, Pandas et React appréciée.",
+    "urlUnique": "https://smartstage.local/offres/novamind-llm-rag-24",
+    "emailContact": "ai-stage@novamind.ma",
+    "source": "secours-demo"
+  },
+  {
+    "titre": "Stage Développeur C++ / Systèmes Embarqués",
+    "entreprise": "AutoTech Engineering",
+    "ville": "Tanger",
+    "description": "Développement de logiciels embarqués temps réel en C++ sous environnement Linux. Utilisation de Git et tests unitaires. Connaissance de Python et des réseaux CAN/TCP/IP appréciée.",
+    "urlUnique": "https://smartstage.local/offres/autotech-cpp-embarque-25",
+    "emailContact": "engineering@autotech.ma",
+    "source": "secours-demo"
+  },
+  {
+    "titre": "Stage Ingénieur QA & Automatisation Tests",
+    "entreprise": "QualiSoft Solutions",
+    "ville": "Rabat",
+    "description": "Rédaction et automatisation de tests unitaires et d'intégration pour des API Java / Spring Boot avec JUnit, REST API, Git et pipelines CI/CD. Méthode Agile/Scrum. Docker apprécié.",
+    "urlUnique": "https://smartstage.local/offres/qualisoft-qa-junit-26",
+    "emailContact": "qa-jobs@qualisoft.ma",
+    "source": "secours-demo"
+  },
+  {
+    "titre": "Stage Développeur Full-Stack Python / React",
+    "entreprise": "GreenEnergy Data",
+    "ville": "Marrakech",
+    "description": "Développement d'une plateforme de suivi énergétique avec Python, Django, PostgreSQL, React et Tailwind CSS. Maîtrise de Git et Docker. Notions en Data Science appréciées.",
+    "urlUnique": "https://smartstage.local/offres/greenenergy-python-react-27",
+    "emailContact": "contact@greenenergy-data.ma",
+    "source": "secours-demo"
+  },
+  {
+    "titre": "Stage Développeur React Native (iOS / Android)",
+    "entreprise": "GoDeliver Maroc",
+    "ville": "Casablanca",
+    "description": "Évolution de l'application livreur en React Native, JavaScript, TypeScript et REST API. Git et Agile/Scrum exigés. Connaissance de Node.js ou Firebase/MongoDB est un atout.",
+    "urlUnique": "https://smartstage.local/offres/godeliver-react-native-28",
+    "emailContact": "mobile-rh@godeliver.ma",
+    "source": "secours-demo"
+  },
+  {
+    "titre": "Stage Administrateur Systèmes Linux & Cloud GCP",
+    "entreprise": "HostAfrica Cloud",
+    "ville": "Casablanca",
+    "description": "Administration de serveurs Linux, conteneurisation Docker, supervision Elasticsearch, scripts Bash/Python et déploiement sur GCP. Connaissance des réseaux TCP/IP et Ansible souhaitée.",
+    "urlUnique": "https://smartstage.local/offres/hostafrica-linux-gcp-29",
+    "emailContact": "sysadmin@hostafrica.ma",
+    "source": "secours-demo"
+  },
+  {
+    "titre": "Stage Développeur Java Microservices & Kafka",
+    "entreprise": "TransLogis Tech",
+    "ville": "Tanger",
+    "description": "Développement d'une architecture microservices événementielle avec Java, Spring Boot, Big Data (Kafka), PostgreSQL et Docker. Maven et Git exigés. Kubernetes apprécié.",
+    "urlUnique": "https://smartstage.local/offres/translogis-java-microservices-30",
+    "emailContact": "recrutement@translogis.ma",
+    "source": "secours-demo"
+  },
+  {
+    "titre": "Stage PFE Ingénierie Logicielle — Go & Kubernetes",
+    "entreprise": "ScaleOps Africa",
+    "ville": "Remote",
+    "description": "Développement de services cloud-native performants en Go, REST API, PostgreSQL, Docker et Kubernetes. Pratique de Git et CI/CD. Expérience sur Linux et AWS souhaitée.",
+    "urlUnique": "https://smartstage.local/offres/scaleops-go-k8s-31",
+    "emailContact": "hiring@scaleops.ma",
+    "source": "secours-demo"
+  },
+  {
+    "titre": "Stage Data Science & Scoring Risque Bancaire",
+    "entreprise": "CreditSmart Analytics",
+    "ville": "Casablanca",
+    "description": "Modélisation statistique et Machine Learning (Python, Scikit-learn, Pandas, NumPy, SQL) pour l'évaluation du risque crédit. Power BI apprécié pour la restitution.",
+    "urlUnique": "https://smartstage.local/offres/creditsmart-ml-scoring-32",
+    "emailContact": "data@creditsmart.ma",
+    "source": "secours-demo"
+  },
+  {
+    "titre": "Stage Développeur Frontend Next.js & GraphQL",
+    "entreprise": "MediaPulse Digital",
+    "ville": "Rabat",
+    "description": "Refonte du portail éditorial avec React, Next.js, TypeScript, Tailwind CSS et GraphQL. Versioning Git et méthodologie Agile/Scrum. SEO technique apprécié.",
+    "urlUnique": "https://smartstage.local/offres/mediapulse-nextjs-graphql-33",
+    "emailContact": "frontend@mediapulse.ma",
+    "source": "secours-demo"
+  },
+  {
+    "titre": "Stage Développeur Mobile iOS / Swift",
+    "entreprise": "TravelMate App",
+    "ville": "Marrakech",
+    "description": "Conception de nouvelles fonctionnalités sur notre application iOS en Swift avec consommation d'API REST et intégration Git. La connaissance de Flutter ou UML est un plus.",
+    "urlUnique": "https://smartstage.local/offres/travelmate-ios-swift-34",
+    "emailContact": "ios@travelmate.ma",
+    "source": "secours-demo"
+  },
+  {
+    "titre": "Stage Ingénieur Base de Données & Performance SQL",
+    "entreprise": "CoreBank Systems",
+    "ville": "Casablanca",
+    "description": "Optimisation de requêtes SQL, administration PostgreSQL et Oracle, mise en place de réplication et scripts Python d'automatisation. Connaissance de Linux et ETL appréciée.",
+    "urlUnique": "https://smartstage.local/offres/corebank-dba-sql-35",
+    "emailContact": "dba-stage@corebank.ma",
+    "source": "secours-demo"
+  },
+  {
+    "titre": "Stage Développeur Full-Stack Java / Angular",
+    "entreprise": "SmartGov Solutions",
+    "ville": "Rabat",
+    "description": "Développement de services numériques publics en Java, Spring Boot, Jakarta EE, Angular, TypeScript et PostgreSQL. Git, Maven et JUnit requis. Docker est un atout.",
+    "urlUnique": "https://smartstage.local/offres/smartgov-java-angular-36",
+    "emailContact": "recrutement@smartgov.ma",
+    "source": "secours-demo"
+  },
+  {
+    "titre": "Stage Développeur Python / Flask & Data Engineering",
+    "entreprise": "FinData Maroc",
+    "ville": "Casablanca",
+    "description": "Extraction et nettoyage de données financières via ETL Python, Flask, Pandas, PostgreSQL et MongoDB. Git exigé. Notions de Docker et Elasticsearch appréciées.",
+    "urlUnique": "https://smartstage.local/offres/findata-flask-etl-37",
+    "emailContact": "rh@findata.ma",
+    "source": "secours-demo"
+  },
+  {
+    "titre": "Stage Sécurité Réseaux & Cloud Hybrid",
+    "entreprise": "SecureNet Maroc",
+    "ville": "Casablanca",
+    "description": "Audit de configuration réseaux, pare-feu, sécurisation d'architectures AWS et Azure, et tests OWASP. Connaissance de Linux et Cybersécurité requise.",
+    "urlUnique": "https://smartstage.local/offres/securenet-cloud-sec-38",
+    "emailContact": "security@securenet.ma",
+    "source": "secours-demo"
+  },
+  {
+    "titre": "Stage Développeur Informatique Polyvalent",
+    "entreprise": "PME Services Plus",
+    "ville": "Agadir",
+    "description": "Stage de fin d'études au sein de notre service informatique. Profil motivé recherché.",
+    "urlUnique": "https://smartstage.local/offres/pme-services-polyvalent-39",
+    "emailContact": "contact@pmeservices.ma",
+    "source": "secours-demo"
+  },
+  {
+    "titre": "Offre de Stage Technique",
+    "entreprise": "Bureau Études Atlas",
+    "ville": "Fès",
+    "description": "Assistance sur les projets numériques de l'entreprise.",
+    "urlUnique": "https://smartstage.local/offres/bureau-atlas-technique-40",
+    "emailContact": null,
+    "source": "secours-demo"
+  }
+]
