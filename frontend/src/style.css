@@ -1,0 +1,381 @@
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f7fb;
+    color: #1e293b;
+    min-height: 100vh;
+}
+
+/* Barre de navigation */
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #1e3a8a;
+    color: white;
+    padding: 20px 40px;
+}
+
+.navbar h1 {
+    font-size: 26px;
+}
+
+.navbar nav {
+    display: flex;
+    gap: 12px;
+}
+
+.navbar button {
+    background: transparent;
+    color: white;
+    border: none;
+    padding: 12px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background 0.2s;
+}
+
+.navbar button:hover {
+    background-color: #1d4ed8;
+}
+
+.navbar button.active {
+    background-color: #2563eb;
+}
+
+/* Contenu principal */
+
+.container {
+    max-width: 1100px;
+    margin: 40px auto;
+    padding: 30px;
+    background-color: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+}
+
+.container h2 {
+    font-size: 26px;
+    color: #1e3a8a;
+    margin-bottom: 20px;
+}
+
+/* Page de lettre de motivation */
+
+.lettre-page {
+    width: 100%;
+}
+
+.offre-card {
+    background-color: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-left: 5px solid #2563eb;
+    border-radius: 10px;
+    padding: 22px;
+    margin-bottom: 25px;
+}
+
+.offre-card h3 {
+    color: #1e3a8a;
+    font-size: 22px;
+    margin: 10px 0;
+}
+
+.offre-card p {
+    color: #64748b;
+    line-height: 1.8;
+}
+
+/* Bouton principal */
+
+.btn-primary {
+    background-color: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 14px 24px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.btn-primary:hover {
+    background-color: #1d4ed8;
+}
+
+.btn-primary:disabled {
+    background-color: #94a3b8;
+    cursor: not-allowed;
+}
+
+/* Lettre generee */
+
+.lettre-container {
+    margin-top: 30px;
+}
+
+.lettre-container h3 {
+    margin-bottom: 15px;
+    color: #1e3a8a;
+    font-size: 20px;
+}
+
+.lettre-container textarea {
+    width: 100%;
+    min-height: 450px;
+    padding: 22px;
+    font-family: Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.8;
+    color: #334155;
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    resize: vertical;
+    outline: none;
+}
+
+.lettre-container textarea:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+/* Adresse email du recruteur */
+
+.email-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.email-container label {
+    font-size: 15px;
+    font-weight: 600;
+    color: #1e3a8a;
+}
+
+.email-container input {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 15px;
+    outline: none;
+}
+
+.email-container input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+/* Actions de candidature */
+
+.actions-lettre {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+/* Boutons secondaires */
+
+.btn-secondary {
+    background-color: #f1f5f9;
+    color: #334155;
+    border: 1px solid #cbd5e1;
+    padding: 14px 20px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.btn-secondary:hover {
+    background-color: #e2e8f0;
+}
+
+/* Bouton Postuler avec Gmail */
+
+.btn-success {
+    background-color: #16a34a;
+    color: white;
+    border: none;
+    padding: 14px 24px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.btn-success:hover {
+    background-color: #15803d;
+}
+
+/* Boutons desactives */
+
+.btn-secondary:disabled,
+.btn-success:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Message d'erreur */
+
+.message-erreur {
+    background-color: #fef2f2;
+    color: #b91c1c;
+    padding: 15px;
+    margin-top: 20px;
+    border-radius: 8px;
+    border: 1px solid #fecaca;
+}
+
+/* Message de confirmation */
+
+.message-success {
+    background-color: #f0fdf4;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+    padding: 15px;
+    border-radius: 8px;
+    margin-top: 20px;
+}
+
+/* ================================== */
+/* Page Historique des candidatures   */
+/* ================================== */
+
+.historique-page {
+    width: 100%;
+}
+
+.historique-description {
+    color: #64748b;
+    font-size: 16px;
+    line-height: 1.6;
+    margin-bottom: 25px;
+}
+
+/* Conteneur du tableau */
+
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+/* Tableau des candidatures */
+
+.historique-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.historique-table thead {
+    background-color: #1e3a8a;
+    color: white;
+}
+
+.historique-table th {
+    padding: 16px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.historique-table td {
+    padding: 18px 16px;
+    font-size: 14px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.historique-table tbody tr:hover {
+    background-color: #f8fafc;
+}
+
+.historique-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Statut de candidature */
+
+.statut-badge {
+    display: inline-block;
+    background-color: #dcfce7;
+    color: #166534;
+    border-radius: 20px;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* ================================== */
+/* Responsive                         */
+/* ================================== */
+
+@media (max-width: 768px) {
+
+    .navbar {
+        flex-direction: column;
+        gap: 15px;
+        padding: 20px;
+    }
+
+    .navbar nav {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .container {
+        margin: 20px 12px;
+        padding: 20px;
+    }
+
+    .container h2 {
+        font-size: 21px;
+    }
+
+    .offre-card {
+        padding: 16px;
+    }
+
+    .btn-primary {
+        width: 100%;
+    }
+
+    .lettre-container textarea {
+        padding: 15px;
+        font-size: 14px;
+        min-height: 400px;
+    }
+
+    .actions-lettre {
+        flex-direction: column;
+    }
+
+    .actions-lettre button {
+        width: 100%;
+    }
+
+    .historique-table {
+        min-width: 650px;
+    }
+
+    .historique-table th,
+    .historique-table td {
+        padding: 12px;
+    }
+}
