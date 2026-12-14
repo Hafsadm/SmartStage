@@ -36,7 +36,7 @@ services:
       DB_NAME: ${DB_NAME:-smartstage}
       DB_USER: ${DB_USER:-smartstage}
       DB_PASSWORD: ${DB_PASSWORD:-smartstage}
-      JWT_SECRET: ${JWT_SECRET:-change-me-dev-secret-at-least-32-characters-long}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET obligatoire dans le fichier .env}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
 

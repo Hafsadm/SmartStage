@@ -1,7 +1,62 @@
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 
-function HistoriquePage({ candidatures = null }) {
+import {
+    chargerHistorique
+} from "../utils/candidatureApi.js";
+
+function HistoriquePage({ token }) {
+
+    const [candidatures, setCandidatures] = useState([]);
+    const [chargement, setChargement] = useState(true);
+    const [erreur, setErreur] = useState("");
+
+    useEffect(() => {
+
+        let actif = true;
+
+        async function charger() {
+
+            setChargement(true);
+            setErreur("");
+            setCandidatures([]);
+
+            try {
+
+                const data = await chargerHistorique(token);
+
+                if (!Array.isArray(data)) {
+
+                    throw new Error(
+                        "Reponse du serveur invalide"
+                    );
+                }
+
+                if (actif) {
+                    setCandidatures(data);
+                }
+
+            } catch (error) {
+
+                if (actif) {
+                    setErreur(error.message);
+                }
+
+            } finally {
+
+                if (actif) {
+                    setChargement(false);
+                }
+            }
+        }
+
+        charger();
+
+        return () => {
+            actif = false;
+        };
+
+    }, [token]);
 
     return (
 
@@ -10,22 +65,31 @@ function HistoriquePage({ candidatures = null }) {
             <h2>Historique des candidatures</h2>
 
             <p className="historique-description">
+
                 Retrouvez et suivez vos candidatures
                 aux offres de stage.
+
             </p>
 
-            {candidatures === null ? (
+            {!token ? (
 
-                <div className="offre-card">
+                <p className="message-erreur">
 
-                    <h3>Historique indisponible</h3>
+                    Veuillez vous connecter.
 
-                    <p>
-                        La connexion au service des
-                        candidatures reste à configurer.
-                    </p>
+                </p>
 
-                </div>
+            ) : chargement ? (
+
+                <p>Chargement des candidatures...</p>
+
+            ) : erreur ? (
+
+                <p className="message-erreur">
+
+                    {erreur}
+
+                </p>
 
             ) : candidatures.length === 0 ? (
 
@@ -34,8 +98,10 @@ function HistoriquePage({ candidatures = null }) {
                     <h3>Aucune candidature</h3>
 
                     <p>
+
                         Vous n'avez pas encore postulé
                         à une offre de stage.
+
                     </p>
 
                 </div>
@@ -47,12 +113,19 @@ function HistoriquePage({ candidatures = null }) {
                     <table className="historique-table">
 
                         <thead>
+
                             <tr>
+
                                 <th>Offre de stage</th>
+
                                 <th>Entreprise</th>
+
                                 <th>Date de candidature</th>
+
                                 <th>Statut</th>
+
                             </tr>
+
                         </thead>
 
                         <tbody>
@@ -70,13 +143,21 @@ function HistoriquePage({ candidatures = null }) {
                                     </td>
 
                                     <td>
-                                        {candidature.dateCandidature}
+                                        {new Date(
+                                            candidature.dateCandidature
+                                        ).toLocaleString("fr-FR")}
                                     </td>
 
                                     <td>
+
                                         <span className="statut-badge">
-                                            {candidature.statut}
+
+                                            {candidature.statut === "POSTULE"
+                                                ? "Postulé"
+                                                : candidature.statut}
+
                                         </span>
+
                                     </td>
 
                                 </tr>
@@ -88,6 +169,7 @@ function HistoriquePage({ candidatures = null }) {
                     </table>
 
                 </div>
+
             )}
 
         </div>

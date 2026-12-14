@@ -8,55 +8,65 @@ import {
     ouvrirMailto
 } from "../utils/candidatureEmail.js";
 
-function LettrePage() {
+import {
+    genererLettre,
+    confirmerCandidature
+} from "../utils/candidatureApi.js";
 
+function LettrePage({ token }) {
+
+    const [offreId, setOffreId] = useState("");
+    const [offre, setOffre] = useState(null);
     const [lettre, setLettre] = useState("");
-    const [chargement, setChargement] = useState(false);
-    const [erreur, setErreur] = useState("");
-    const [lettreGeneree, setLettreGeneree] = useState(false);
-    const [message, setMessage] = useState("");
     const [email, setEmail] = useState("");
 
-    const intitule = "Développeur Backend Java";
+    const [chargement, setChargement] = useState(false);
+    const [confirmation, setConfirmation] = useState(false);
+    const [candidatureEnregistree, setCandidatureEnregistree] =
+        useState(false);
 
-    // 1. Generation de la lettre avec Gemini
+    const [lettrePreparee, setLettrePreparee] = useState(null);
+    const [erreur, setErreur] = useState("");
+    const [message, setMessage] = useState("");
 
-    async function genererLettre() {
+    // 1. Generation personnalisee de la lettre
 
-        if (chargement || lettreGeneree) {
+    async function generer() {
+
+        setErreur("");
+        setMessage("");
+
+        const id = Number(offreId);
+
+        if (!Number.isSafeInteger(id) || id <= 0) {
+            setErreur("Veuillez saisir un identifiant valide.");
             return;
         }
 
         setChargement(true);
-        setErreur("");
 
         try {
 
-            const response = await fetch(
-                "/api/lettre/test",
-                {
-                    method: "POST"
-                }
-            );
+            const data = await genererLettre(id, token);
 
-            if (!response.ok) {
-                throw new Error("Erreur de generation");
-            }
+            if (!data?.lettre || !data.lettre.trim()) {
 
-            const data = await response.json();
-
-            if (!data.lettre || !data.lettre.trim()) {
                 throw new Error("Lettre vide");
             }
 
+            setOffre(data);
+
             setLettre(data.lettre);
-            setLettreGeneree(true);
+
+            setEmail(data.emailContact || "");
+
+            setLettrePreparee(null);
+
+            setCandidatureEnregistree(false);
 
         } catch (error) {
 
-            setErreur(
-                "Impossible de générer la lettre. Veuillez réessayer."
-            );
+            setErreur(error.message);
 
         } finally {
 
@@ -64,23 +74,23 @@ function LettrePage() {
         }
     }
 
-    // 2. Verification de la candidature
+    // 2. Verification des informations
 
     function candidatureValide() {
 
         setErreur("");
         setMessage("");
 
-        if (!lettre.trim()) {
+        if (!offre || !lettre.trim()) {
 
-            setErreur("Veuillez générer une lettre.");
+            setErreur("Veuillez generer une lettre.");
 
             return false;
         }
 
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
 
-            setErreur("Veuillez saisir une adresse email valide.");
+            setErreur("Adresse email invalide.");
 
             return false;
         }
@@ -97,7 +107,7 @@ function LettrePage() {
 
         const contenu = preparerEmail(
             email,
-            intitule,
+            offre.intitule,
             lettre
         );
 
@@ -105,7 +115,7 @@ function LettrePage() {
 
         if (succes) {
 
-            setMessage("Lettre copiée dans le presse-papiers.");
+            setMessage("Lettre copiee dans le presse-papiers.");
 
         } else {
 
@@ -113,7 +123,7 @@ function LettrePage() {
         }
     }
 
-    // 4. Postuler avec Gmail
+    // 4. Ouverture de Gmail
 
     async function postuler() {
 
@@ -123,9 +133,14 @@ function LettrePage() {
 
         const contenu = preparerEmail(
             email.trim(),
-            intitule,
+            offre.intitule,
             lettre
         );
+
+        setLettrePreparee({
+            offreId: offre.offreId,
+            lettre
+        });
 
         if (contenu.lettreLongue) {
 
@@ -137,8 +152,8 @@ function LettrePage() {
 
             setMessage(
                 succes
-                    ? "Lettre copiée. Collez-la dans Gmail avec Ctrl + V."
-                    : "Copiez manuellement votre lettre et collez-la dans Gmail."
+                    ? "Lettre copiee. Collez-la dans Gmail avec Ctrl + V."
+                    : "Copiez manuellement votre lettre dans Gmail."
             );
 
         } else {
@@ -146,7 +161,7 @@ function LettrePage() {
             ouvrirGmail(contenu.gmailUrl);
 
             setMessage(
-                "Vérifiez votre message dans Gmail avant de l'envoyer."
+                "Verifiez votre message dans Gmail avant de l'envoyer."
             );
         }
     }
@@ -161,9 +176,14 @@ function LettrePage() {
 
         const contenu = preparerEmail(
             email.trim(),
-            intitule,
+            offre.intitule,
             lettre
         );
+
+        setLettrePreparee({
+            offreId: offre.offreId,
+            lettre
+        });
 
         if (contenu.lettreLongue) {
 
@@ -171,12 +191,69 @@ function LettrePage() {
 
             setMessage(
                 succes
-                    ? "Lettre copiée. Collez-la dans votre messagerie."
-                    : "Copiez et collez manuellement votre lettre."
+                    ? "Collez la lettre dans votre messagerie."
+                    : "Copiez manuellement votre lettre."
             );
         }
 
         ouvrirMailto(contenu.mailtoUrl);
+    }
+
+    // 6. Enregistrement de la candidature dans PostgreSQL
+
+    async function enregistrer() {
+
+        if (!lettrePreparee
+                || confirmation
+                || candidatureEnregistree) {
+
+            return;
+        }
+
+        setConfirmation(true);
+        setErreur("");
+        setMessage("");
+
+        try {
+
+            const resultat = await confirmerCandidature(
+                lettrePreparee.offreId,
+                lettrePreparee.lettre,
+                token
+            );
+
+            if (!resultat?.datePostulation) {
+                throw new Error("Confirmation invalide");
+            }
+
+            setCandidatureEnregistree(true);
+
+            setMessage(
+                "Candidature enregistree dans votre historique."
+            );
+
+        } catch (error) {
+
+            setErreur(error.message);
+
+        } finally {
+
+            setConfirmation(false);
+        }
+    }
+
+    // 7. Preparation d'une nouvelle candidature
+
+    function reinitialiser() {
+
+        setOffreId("");
+        setOffre(null);
+        setLettre("");
+        setEmail("");
+        setLettrePreparee(null);
+        setCandidatureEnregistree(false);
+        setErreur("");
+        setMessage("");
     }
 
     return (
@@ -187,62 +264,96 @@ function LettrePage() {
 
             <div className="offre-card">
 
-                <p>Offre de démonstration</p>
+                <div className="email-container">
 
-                <h3>{intitule}</h3>
+                    <label htmlFor="offreId">
+                        Identifiant de l'offre
+                    </label>
 
-                <p>Entreprise Demo</p>
+                    <input
+                        id="offreId"
+                        type="number"
+                        min="1"
+                        step="1"
+                        value={offreId}
+                        disabled={chargement || !!offre}
+                        onChange={(e) =>
+                            setOffreId(e.target.value)
+                        }
+                        placeholder="Exemple : 1"
+                    />
 
-                <p>Java, SQL, Git et Docker</p>
+                </div>
+
+                {offre && (
+
+                    <>
+
+                        <h3>{offre.intitule}</h3>
+
+                        <p>{offre.entreprise}</p>
+
+                    </>
+
+                )}
 
             </div>
 
+            <p>
+                La generation par IA peut transmettre votre nom,
+                votre filiere et vos competences a Gemini.
+            </p>
+
             <button
                 className="btn-primary"
-                onClick={genererLettre}
-                disabled={chargement || lettreGeneree}
+                onClick={generer}
+                disabled={chargement || !!offre}
             >
+
                 {chargement
-                    ? "Génération en cours..."
-                    : lettreGeneree
-                        ? "Lettre générée"
-                        : "Générer ma lettre"}
+                    ? "Generation en cours..."
+                    : offre
+                        ? "Lettre generee"
+                        : "Generer ma lettre"}
+
             </button>
 
-            {erreur && (
-                <p className="message-erreur">
-                    {erreur}
-                </p>
-            )}
-
-            {lettreGeneree && (
+            {offre && (
 
                 <div className="lettre-container">
 
                     <h3>Votre lettre de motivation</h3>
 
                     <textarea
+                        rows={20}
                         value={lettre}
+                        disabled={
+                            !!lettrePreparee ||
+                            candidatureEnregistree
+                        }
                         onChange={(e) =>
                             setLettre(e.target.value)
                         }
-                        rows={20}
                     />
 
                     <div className="email-container">
 
                         <label htmlFor="email">
-                            Adresse email du recruteur
+                            Email du recruteur
                         </label>
 
                         <input
                             id="email"
                             type="email"
                             value={email}
-                            placeholder="recruteur@example.com"
+                            disabled={
+                                !!lettrePreparee ||
+                                candidatureEnregistree
+                            }
                             onChange={(e) =>
                                 setEmail(e.target.value)
                             }
+                            placeholder="recruteur@example.com"
                         />
 
                     </div>
@@ -260,7 +371,11 @@ function LettrePage() {
                         <button
                             className="btn-success"
                             onClick={postuler}
-                            disabled={!lettre.trim()}
+                            disabled={
+                                !lettre.trim() ||
+                                confirmation ||
+                                candidatureEnregistree
+                            }
                         >
                             Postuler avec Gmail
                         </button>
@@ -268,20 +383,84 @@ function LettrePage() {
                         <button
                             className="btn-secondary"
                             onClick={utiliserMailto}
-                            disabled={!lettre.trim()}
+                            disabled={
+                                !lettre.trim() ||
+                                confirmation ||
+                                candidatureEnregistree
+                            }
                         >
                             Autre messagerie
                         </button>
 
                     </div>
 
+                    {lettrePreparee
+                        && !candidatureEnregistree && (
+
+                        <div className="offre-card">
+
+                            <p>
+                                Confirmez uniquement si vous avez
+                                reellement envoye votre candidature.
+                            </p>
+
+                            <button
+                                className="btn-success"
+                                onClick={enregistrer}
+                                disabled={confirmation}
+                            >
+
+                                {confirmation
+                                    ? "Enregistrement..."
+                                    : "Je confirme avoir envoye la candidature"}
+
+                            </button>
+
+                            <button
+                                className="btn-secondary"
+                                disabled={confirmation}
+                                onClick={() => {
+                                    setLettrePreparee(null);
+                                    setMessage("");
+                                }}
+                            >
+                                Modifier la lettre
+                            </button>
+
+                        </div>
+
+                    )}
+
+                    <button
+                        className="btn-secondary"
+                        onClick={reinitialiser}
+                        disabled={confirmation}
+                    >
+                        Nouvelle candidature
+                    </button>
+
                 </div>
+
+            )}
+
+            {erreur && (
+
+                <p className="message-erreur">
+
+                    {erreur}
+
+                </p>
+
             )}
 
             {message && (
+
                 <p className="message-success">
+
                     {message}
+
                 </p>
+
             )}
 
         </div>

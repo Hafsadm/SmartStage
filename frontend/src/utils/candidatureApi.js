@@ -2,9 +2,7 @@
 async function requeteApi(url, token, options = {}) {
 
     if (!token) {
-
         throw new Error("Authentification obligatoire");
-
     }
 
     const response = await fetch(url, {
@@ -37,6 +35,19 @@ async function requeteApi(url, token, options = {}) {
     return data;
 }
 
+// Generation de la lettre personnalisee
+
+export async function genererLettre(offreId, token) {
+
+    return requeteApi(`/api/lettre/${offreId}`, token, {
+
+        method: "POST"
+
+    });
+
+}
+
+// Confirmation de la candidature
 
 export async function confirmerCandidature(
     offreId,
@@ -60,6 +71,7 @@ export async function confirmerCandidature(
 
 }
 
+// Recuperation de l'historique
 
 export async function chargerHistorique(token) {
 

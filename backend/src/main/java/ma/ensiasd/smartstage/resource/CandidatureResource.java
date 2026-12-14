@@ -3,21 +3,19 @@ package ma.ensiasd.smartstage.resource;
 
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.*;
 
+import ma.ensiasd.smartstage.config.JwtRequired;
 import ma.ensiasd.smartstage.service.CandidatureService;
 
 import java.security.Principal;
-import java.util.List;
 import java.util.Map;
 import java.util.LinkedHashMap;
-import java.util.Locale;
 import java.util.NoSuchElementException;
 
 @RequestScoped
+@JwtRequired
 @Path("/postuler")
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
@@ -26,16 +24,13 @@ public class CandidatureResource {
     @Inject
     private CandidatureService candidatureService;
 
-    @PersistenceContext(unitName = "smartstagePU")
-    private EntityManager entityManager;
-
     @Context
     private SecurityContext securityContext;
 
     @POST
     public Response postuler(PostulationRequest demande) {
 
-        // 1. Verification de l'authentification
+        // 1. Recuperation de l'identite authentifiee
 
         Principal principal =
                 securityContext.getUserPrincipal();
@@ -51,35 +46,30 @@ public class CandidatureResource {
                     .build();
         }
 
-        // 2. Recuperation de l'etudiant connecte
+        Long etudiantId;
 
-        String email = principal.getName()
-                .trim()
-                .toLowerCase(Locale.ROOT);
+        try {
 
-        List<Long> etudiants = entityManager.createQuery(
-                """
-                SELECT e.id FROM Etudiant e
-                WHERE e.email = :email
-                """,
-                Long.class
-        )
-        .setParameter("email", email)
-        .getResultList();
+            etudiantId = Long.parseLong(
+                    principal.getName()
+            );
 
-        if (etudiants.isEmpty()) {
+            if (etudiantId <= 0) {
+                throw new NumberFormatException();
+            }
 
-            return Response.status(403)
+        } catch (NumberFormatException e) {
+
+            return Response.status(401)
+                    .header("WWW-Authenticate", "Bearer")
                     .entity(Map.of(
                             "erreur",
-                            "Compte etudiant introuvable"
+                            "Identite etudiant invalide"
                     ))
                     .build();
         }
 
-        Long etudiantId = etudiants.get(0);
-
-        // 3. Verification de la requete
+        // 2. Verification de la requete
 
         if (demande == null) {
 
@@ -93,7 +83,7 @@ public class CandidatureResource {
 
         try {
 
-            // 4. Enregistrement de la candidature
+            // 3. Enregistrement de la candidature
 
             CandidatureService.CandidatureResult resultat =
                     candidatureService.postuler(
@@ -102,10 +92,13 @@ public class CandidatureResource {
                             demande.lettre
                     );
 
+            // 4. Construction de la reponse JSON
+
             Map<String, Object> reponse =
                     new LinkedHashMap<>();
 
             reponse.put("id", resultat.id());
+
             reponse.put("statut", resultat.statut());
 
             reponse.put(
