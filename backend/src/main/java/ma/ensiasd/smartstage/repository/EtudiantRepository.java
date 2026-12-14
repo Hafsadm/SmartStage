@@ -18,6 +18,14 @@ public class EtudiantRepository {
     private EntityManager em;
 
     @Transactional
+    public Optional<Etudiant> findById(Long id) {
+        if (id == null) {
+            return Optional.empty();
+        }
+        return Optional.ofNullable(em.find(Etudiant.class, id));
+    }
+
+    @Transactional
     public Optional<Etudiant> findByEmail(String email) {
         if (email == null || email.isBlank()) {
             return Optional.empty();

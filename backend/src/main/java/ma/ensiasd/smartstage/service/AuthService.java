@@ -1,5 +1,7 @@
 package ma.ensiasd.smartstage.service;
 
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -159,6 +161,26 @@ public class AuthService {
                 .expiration(Date.from(now.plus(DUREE_TOKEN)))
                 .signWith(signingKey)
                 .compact();
+    }
+
+    public Long validerToken(String token) {
+        if (token == null || token.isBlank()) {
+            throw new IllegalArgumentException("Token obligatoire");
+        }
+        Claims claims = Jwts.parser()
+                .verifyWith(signingKey)
+                .require("role", "ETUDIANT")
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
+        if (claims.getExpiration() == null || !claims.getExpiration().after(new Date())) {
+            throw new JwtException("Token expire ou expiration absente");
+        }
+        Long etudiantId = Long.parseLong(claims.getSubject());
+        if (etudiantId <= 0) {
+            throw new JwtException("Identifiant etudiant invalide");
+        }
+        return etudiantId;
     }
 
     private void validerInscription(InscriptionRequest request) {
