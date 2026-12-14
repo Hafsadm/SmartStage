@@ -5,6 +5,10 @@
              version="3.0">
   <persistence-unit name="smartstagePU" transaction-type="JTA">
     <jta-data-source>java:jboss/datasources/SmartStageDS</jta-data-source>
+    <class>ma.ensiasd.smartstage.entity.Etudiant</class>
+    <class>ma.ensiasd.smartstage.entity.ProfilVirtuel</class>
+    <class>ma.ensiasd.smartstage.entity.OffreStage</class>
+    <class>ma.ensiasd.smartstage.entity.Compatibilite</class>
     <properties>
       <!-- "update" : Hibernate crée/complète les tables au démarrage sans rien supprimer -->
       <property name="hibernate.hbm2ddl.auto" value="update"/>
