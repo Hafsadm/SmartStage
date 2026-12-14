@@ -33,7 +33,7 @@ function LettrePage() {
         try {
 
             const response = await fetch(
-                "http://localhost:8080/api/lettre/test",
+                "/api/lettre/test",
                 {
                     method: "POST"
                 }
