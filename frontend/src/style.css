@@ -630,3 +630,87 @@ body {
         text-align: left;
     }
 }
+
+/* Page Lettre & Historique (integration Part 3) */
+.lettre-page {
+    width: 100%;
+}
+
+.lettre-container {
+    margin-top: 26px;
+}
+
+.lettre-container h3 {
+    margin-bottom: 14px;
+    color: #1e3a8a;
+    font-size: 20px;
+}
+
+.lettre-container textarea {
+    width: 100%;
+    min-height: 420px;
+    padding: 20px;
+    font-family: Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.75;
+    color: #334155;
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    resize: vertical;
+    outline: none;
+}
+
+.lettre-container textarea:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.historique-page {
+    width: 100%;
+}
+
+.historique-description {
+    color: #64748b;
+    font-size: 15px;
+    line-height: 1.6;
+    margin-bottom: 22px;
+}
+
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.historique-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.historique-table thead {
+    background-color: #1e3a8a;
+    color: white;
+}
+
+.historique-table th {
+    padding: 15px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.historique-table td {
+    padding: 16px 15px;
+    font-size: 14px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.historique-table tbody tr:hover {
+    background-color: #f8fafc;
+}
+
+.historique-table tbody tr:last-child td {
+    border-bottom: none;
+}

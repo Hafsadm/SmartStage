@@ -2,19 +2,29 @@ import React, { useState } from "react";
 import ConnexionPage from "./pages/ConnexionPage.jsx";
 import OffresDashboardPage from "./pages/OffresDashboardPage.jsx";
 import ProfilPage from "./pages/ProfilPage.jsx";
+import LettrePage from "./pages/LettrePage.jsx";
+import HistoriquePage from "./pages/HistoriquePage.jsx";
 
 function App() {
     const [page, setPage] = useState("offres");
     const [session, setSession] = useState(null);
+    const [selectedOffreId, setSelectedOffreId] = useState(null);
 
     function connecter(data) {
         setSession(data);
+        setSelectedOffreId(null);
         setPage("offres");
     }
 
     function deconnecter() {
         setSession(null);
+        setSelectedOffreId(null);
         setPage("offres");
+    }
+
+    function ouvrirLettrePourOffre(offre) {
+        setSelectedOffreId(offre?.id || null);
+        setPage("lettre");
     }
 
     return (
@@ -35,6 +45,18 @@ function App() {
                             onClick={() => setPage("profil")}
                         >
                             Mon Profil / CV
+                        </button>
+                        <button
+                            className={page === "lettre" ? "active" : ""}
+                            onClick={() => setPage("lettre")}
+                        >
+                            Lettre de motivation
+                        </button>
+                        <button
+                            className={page === "historique" ? "active" : ""}
+                            onClick={() => setPage("historique")}
+                        >
+                            Historique
                         </button>
                         <button onClick={deconnecter}>Déconnexion</button>
                     </nav>
@@ -57,6 +79,7 @@ function App() {
                             <OffresDashboardPage
                                 token={session.token}
                                 onGoToProfil={() => setPage("profil")}
+                                onSelectOffre={ouvrirLettrePourOffre}
                             />
                         )}
 
@@ -65,6 +88,18 @@ function App() {
                                 token={session.token}
                                 onGoToOffres={() => setPage("offres")}
                             />
+                        )}
+
+                        {page === "lettre" && (
+                            <LettrePage
+                                token={session.token}
+                                selectedOffreId={selectedOffreId}
+                                onBackToOffres={() => setPage("offres")}
+                            />
+                        )}
+
+                        {page === "historique" && (
+                            <HistoriquePage token={session.token} />
                         )}
                     </>
                 )}
