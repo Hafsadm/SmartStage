@@ -3,7 +3,6 @@ package ma.ensiasd.smartstage.resource;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
-import jakarta.ws.rs.FormParam;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.PUT;
@@ -30,6 +29,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /** Gestion du profil virtuel étudiant et dépôt du CV PDF. */
 @RequestScoped
@@ -37,6 +38,8 @@ import java.util.Set;
 @Path("/profil")
 @Produces(MediaType.APPLICATION_JSON)
 public class ProfilResource {
+
+    private static final Logger LOGGER = Logger.getLogger(ProfilResource.class.getName());
 
     @Inject
     private EtudiantRepository etudiantRepository;
@@ -119,7 +122,9 @@ public class ProfilResource {
     @POST
     @Path("/cv")
     @Consumes(MediaType.MULTIPART_FORM_DATA)
-    public Response deposerCv(@FormParam("file") EntityPart filePart) {
+    public Response deposerCv(List<EntityPart> parts) {
+        // Lecture du corps multipart par JAX-RS : @FormParam passait par le getParts() d'Undertow,
+        // refusé sans <multipart-config> (UT010057), d'où un 400 vide avant d'entrer ici.
         Long etudiantId = resolveEtudiantId();
         if (etudiantId == null) {
             return unauthorizedResponse();
@@ -128,6 +133,10 @@ public class ProfilResource {
         if (etudiant == null) {
             return unauthorizedResponse();
         }
+        EntityPart filePart = parts == null ? null : parts.stream()
+                .filter(part -> "file".equals(part.getName()))
+                .findFirst()
+                .orElse(null);
         if (filePart == null) {
             return Response.status(Response.Status.BAD_REQUEST)
                     .entity(Map.of("erreur", "Aucun fichier CV fourni (champ 'file' attendu)."))
@@ -151,6 +160,12 @@ public class ProfilResource {
         } catch (IOException e) {
             return Response.status(Response.Status.BAD_REQUEST)
                     .entity(Map.of("erreur", "Impossible de lire le fichier envoyé."))
+                    .build();
+        } catch (RuntimeException e) {
+            LOGGER.log(Level.SEVERE, "Échec de l'analyse du CV", e);
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+                    .type(MediaType.APPLICATION_JSON)
+                    .entity(Map.of("erreur", "Erreur interne pendant l'analyse du CV. Réessayez."))
                     .build();
         }
     }
