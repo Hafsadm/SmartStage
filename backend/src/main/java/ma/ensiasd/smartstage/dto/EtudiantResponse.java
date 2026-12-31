@@ -12,6 +12,7 @@ public class EtudiantResponse {
     private String prenom;
     private String email;
     private LocalDateTime dateInscription;
+    private String role;
 
     public static EtudiantResponse from(Etudiant etudiant) {
         EtudiantResponse response = new EtudiantResponse();
@@ -20,7 +21,12 @@ public class EtudiantResponse {
         response.prenom = etudiant.getPrenom();
         response.email = etudiant.getEmail();
         response.dateInscription = etudiant.getDateInscription();
+        response.role = etudiant.getRole();
         return response;
+    }
+
+    public String getRole() {
+        return role;
     }
 
     public Long getId() {

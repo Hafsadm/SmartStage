@@ -4,6 +4,7 @@ import OffresDashboardPage from "./pages/OffresDashboardPage.jsx";
 import ProfilPage from "./pages/ProfilPage.jsx";
 import LettrePage from "./pages/LettrePage.jsx";
 import HistoriquePage from "./pages/HistoriquePage.jsx";
+import AdminLayout from "./pages/admin/AdminLayout.jsx";
 
 function App() {
     const [page, setPage] = useState("offres");
@@ -25,6 +26,10 @@ function App() {
     function ouvrirLettrePourOffre(offre) {
         setSelectedOffreId(offre?.id || null);
         setPage("lettre");
+    }
+
+    if (session?.etudiant?.role === "ADMIN") {
+        return <AdminLayout session={session} onDeconnexion={deconnecter} />;
     }
 
     return (

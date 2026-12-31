@@ -2,6 +2,9 @@ package ma.ensiasd.smartstage.service;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.json.Json;
+import jakarta.json.JsonObject;
+import jakarta.json.JsonReader;
 import jakarta.json.bind.Jsonb;
 import jakarta.json.bind.JsonbBuilder;
 import jakarta.transaction.Transactional;
@@ -11,24 +14,33 @@ import ma.ensiasd.smartstage.repository.OffreStageRepository;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
+import org.jsoup.parser.Parser;
 import org.jsoup.select.Elements;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.StringReader;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Collecte d'offres de stage par scraping HTML statique (Jsoup) sur deux portails,
+ * Collecte d'offres de stage par API JSON (2 sources) et scraping HTML statique Jsoup (5 portails),
  * extraction de l'email de contact par regex, dédoublonnage par urlUnique et secours démo JSON.
  */
 @ApplicationScoped
@@ -41,6 +53,28 @@ public class ScraperService {
 
     private static final String DEFAULT_SOURCE_1 = "https://www.stagiaires.ma/offres-de-stages";
     private static final String DEFAULT_SOURCE_2 = "https://www.emploi.ma/recherche-jobs-maroc?f%5B0%5D=im_field_offre_type_contrat%3A12";
+
+    private static final String DEFAULT_ARBEITNOW = "https://www.arbeitnow.com/api/job-board-api";
+    private static final String DEFAULT_REMOTIVE = "https://remotive.com/api/remote-jobs?category=software-dev";
+    private static final String DEFAULT_REKRUTE =
+            "https://www.rekrute.com/offres.html?st=d&keywordNew=1&keyword=stage+informatique";
+    // Désactivée par défaut : le site refuse les accès automatisés (robots.txt).
+    private static final String DEFAULT_DREAMJOB = "off";
+    // Offres d'emploi (et non "Demandes de stage", qui sont des annonces d'étudiants).
+    private static final String DEFAULT_MAROCANNONCES =
+            "https://www.marocannonces.com/categorie/309/Emploi/Offres-emploi.html";
+
+    private static final Pattern STAGE_PATTERN = Pattern.compile(
+            "\\b(stages?|stagiaires?|pfe|interns?|internship|praktik\\w*|werkstudent\\w*|trainee|alternance)\\b",
+            Pattern.CASE_INSENSITIVE);
+    private static final List<String> VILLES = List.of("Casablanca", "Rabat", "Marrakech", "Tanger", "Agadir",
+            "Fès", "Meknès", "Salé", "Kénitra", "Temara", "Mohammedia", "Oujda", "Tetouan", "Bouskoura");
+    private static final int MAX_DESCRIPTION = 3000;
+    // Remotive demande environ 4 appels par jour au maximum.
+    private static final Duration CACHE_REMOTIVE = Duration.ofMinutes(359);
+
+    private volatile String cacheRemotive;
+    private volatile Instant cacheRemotiveDate;
 
     static final Pattern EMAIL_PATTERN = Pattern.compile(
             "[a-zA-Z0-9._%+\\-]+@[a-zA-Z0-9.\\-]+\\.[a-zA-Z]{2,}");
@@ -133,6 +167,7 @@ public class ScraperService {
     public RefreshResult rafraichirOffres() {
         List<OffreStage> scraped = new ArrayList<>();
         List<String> warnings = new ArrayList<>();
+        List<String> bilan = new ArrayList<>();
 
         String url1 = resolveUrl("SCRAPER_SOURCE_1_URL", DEFAULT_SOURCE_1);
         String url2 = resolveUrl("SCRAPER_SOURCE_2_URL", DEFAULT_SOURCE_2);
@@ -140,8 +175,9 @@ public class ScraperService {
         if (url1 != null && !url1.isBlank()) {
             try {
                 Document doc = fetchDocument(url1);
-                scraped.addAll(parseStagiairesMa(doc, url1));
+                noter(scraped, "stagiaires.ma", parseStagiairesMa(doc, url1), bilan);
             } catch (IOException e) {
+                bilan.add("stagiaires.ma=erreur");
                 warnings.add("Source 1 inaccessible (" + url1 + ") : " + e.getMessage());
                 LOGGER.log(Level.INFO, "Scraping source 1 ignoré : {0}", e.getMessage());
             }
@@ -150,12 +186,26 @@ public class ScraperService {
         if (url2 != null && !url2.isBlank()) {
             try {
                 Document doc = fetchDocument(url2);
-                scraped.addAll(parseEmploiStage(doc, url2));
+                noter(scraped, "emploi-stage", parseEmploiStage(doc, url2), bilan);
             } catch (IOException e) {
+                bilan.add("emploi-stage=erreur");
                 warnings.add("Source 2 inaccessible (" + url2 + ") : " + e.getMessage());
                 LOGGER.log(Level.INFO, "Scraping source 2 ignoré : {0}", e.getMessage());
             }
         }
+
+        boolean stagesSeulement = !"false".equalsIgnoreCase(System.getenv("SCRAPER_INTERNATIONAL_STAGES_ONLY"));
+        collecter("arbeitnow", resolveUrl("SCRAPER_SOURCE_3_URL", DEFAULT_ARBEITNOW),
+                url -> parseArbeitnow(fetchJson(url), stagesSeulement), scraped, warnings, bilan);
+        collecter("remotive", resolveUrl("SCRAPER_SOURCE_4_URL", DEFAULT_REMOTIVE),
+                url -> parseRemotive(fetchRemotive(url), stagesSeulement), scraped, warnings, bilan);
+        collecter("rekrute.ma", resolveUrl("SCRAPER_SOURCE_5_URL", DEFAULT_REKRUTE),
+                url -> parseRekrute(fetchDocument(url), url), scraped, warnings, bilan);
+        collecter("dreamjob.ma", resolveUrl("SCRAPER_SOURCE_6_URL", DEFAULT_DREAMJOB),
+                url -> parseDreamjob(fetchDocument(url), url), scraped, warnings, bilan);
+        collecter("marocannonces.com", resolveUrl("SCRAPER_SOURCE_7_URL", DEFAULT_MAROCANNONCES),
+                url -> parseMarocAnnonces(fetchDocument(url), url), scraped, warnings, bilan);
+        String detail = " Détail par source : " + String.join(", ", bilan) + ".";
 
         SaveStats scrapingStats = saveWithoutDuplicates(scraped);
         String mode = "SCRAPING";
@@ -173,6 +223,8 @@ public class ScraperService {
             result.setMessage(fallbackStats.added > 0
                     ? fallbackStats.added + " offres chargées depuis le jeu de secours."
                     : "Aucune nouvelle offre ajoutée (toutes les offres existantes sont déjà en base).");
+            result.setMessage(result.getMessage() + detail);
+            LOGGER.info("Scraping terminé (" + mode + ") : " + result.getMessage());
             return result;
         }
 
@@ -182,7 +234,8 @@ public class ScraperService {
         result.setTotalEnBase(offreStageRepository.countAll());
         result.setMode(mode);
         result.setAvertissements(warnings);
-        result.setMessage(scrapingStats.added + " nouvelles offres collectées par scraping.");
+        result.setMessage(scrapingStats.added + " nouvelles offres collectées par scraping." + detail);
+        LOGGER.info("Scraping terminé (" + mode + ") : " + result.getMessage());
         return result;
     }
 
@@ -272,6 +325,194 @@ public class ScraperService {
             offres.add(offre);
         }
         return offres;
+    }
+
+    @FunctionalInterface
+    private interface Collecte {
+        List<OffreStage> collecter(String url) throws Exception;
+    }
+
+    /** Une source en échec ajoute un avertissement sans interrompre les autres. */
+    private void collecter(String source, String url, Collecte collecte, List<OffreStage> scraped,
+                           List<String> warnings, List<String> bilan) {
+        if (url == null || url.isBlank() || "off".equalsIgnoreCase(url)) {
+            LOGGER.info("Source " + source + " désactivée.");
+            return;
+        }
+        try {
+            noter(scraped, source, collecte.collecter(url), bilan);
+        } catch (Exception e) {
+            if (e instanceof InterruptedException) {
+                Thread.currentThread().interrupt();
+            }
+            String cause = e.getClass().getSimpleName() + " - " + e.getMessage();
+            warnings.add("Source " + source + " inaccessible (" + url + ") : " + cause);
+            bilan.add(source + "=erreur");
+            LOGGER.warning("Source " + source + " : échec (" + cause + ")");
+        }
+    }
+
+    private void noter(List<OffreStage> scraped, String source, List<OffreStage> offres, List<String> bilan) {
+        scraped.addAll(offres);
+        bilan.add(source + "=" + offres.size());
+        noterCollecte(offres.size());
+        LOGGER.info("Source " + source + " : " + offres.size() + " offre(s) collectée(s).");
+    }
+
+    /** Point d'extension pour le journal de l'espace Admin. */
+    protected void noterCollecte(int nombre) {
+    }
+
+    protected String fetchJson(String url) throws Exception {
+        HttpRequest request = HttpRequest.newBuilder(URI.create(url))
+                .header("User-Agent", USER_AGENT)
+                .header("Accept", "application/json")
+                .build();
+        HttpClient client = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).build();
+        var envoi = client.sendAsync(request, HttpResponse.BodyHandlers.ofString());
+        try {
+            // Borne la réponse complète (en-têtes et corps).
+            HttpResponse<String> response = envoi.get(TIMEOUT_MS, TimeUnit.MILLISECONDS);
+            if (response.statusCode() != 200) {
+                throw new IOException("HTTP " + response.statusCode());
+            }
+            return response.body();
+        } finally {
+            envoi.cancel(true);
+        }
+    }
+
+    private String fetchRemotive(String url) throws Exception {
+        if (cacheRemotive != null && cacheRemotiveDate.plus(CACHE_REMOTIVE).isAfter(Instant.now())) {
+            return cacheRemotive;
+        }
+        String json = fetchJson(url);
+        cacheRemotiveDate = Instant.now();
+        cacheRemotive = json;
+        return json;
+    }
+
+    public List<OffreStage> parseArbeitnow(String json, boolean stagesSeulement) {
+        List<OffreStage> offres = new ArrayList<>();
+        try (JsonReader reader = Json.createReader(new StringReader(json))) {
+            for (JsonObject job : reader.readObject().getJsonArray("data").getValuesAs(JsonObject.class)) {
+                String types = job.containsKey("job_types") ? job.getJsonArray("job_types").toString() : "";
+                String titre = job.getString("title", "");
+                if (stagesSeulement && !estStage(titre + " " + types)) {
+                    continue;
+                }
+                ajouter(offres, "arbeitnow", titre, job.getString("company_name", ""),
+                        job.getString("location", ""), texteBrut(job.getString("description", "")),
+                        job.getString("url", ""));
+            }
+        }
+        return offres;
+    }
+
+    public List<OffreStage> parseRemotive(String json, boolean stagesSeulement) {
+        List<OffreStage> offres = new ArrayList<>();
+        try (JsonReader reader = Json.createReader(new StringReader(json))) {
+            for (JsonObject job : reader.readObject().getJsonArray("jobs").getValuesAs(JsonObject.class)) {
+                String titre = job.getString("title", "");
+                if (stagesSeulement && !estStage(titre + " " + job.getString("job_type", ""))) {
+                    continue;
+                }
+                ajouter(offres, "remotive", titre, job.getString("company_name", ""),
+                        job.getString("candidate_required_location", "Remote"),
+                        texteBrut(job.getString("description", "")), job.getString("url", ""));
+            }
+        }
+        return offres;
+    }
+
+    /** Cartes Rekrute : titre "Poste | Ville (Maroc)", entreprise dans le logo. */
+    public List<OffreStage> parseRekrute(Document doc, String baseUrl) {
+        List<OffreStage> offres = new ArrayList<>();
+        for (Element lien : doc.select("h2 a[href*=offre-emploi-]")) {
+            Element card = lien.closest("li");
+            if (card == null) {
+                continue;
+            }
+            String[] parties = lien.text().split("\\s*\\|\\s*");
+            String titre = parties[0];
+            // contractType=5 : contrat "Stage". Les CDI qui citent seulement "stage" sont écartés.
+            if (!estStage(titre) && card.select("a[href*=contractType=5]").isEmpty()) {
+                continue;
+            }
+            String ville = parties.length > 1 ? parties[parties.length - 1].replaceAll("\\s*\\(.*\\)", "") : null;
+            Element logo = card.selectFirst("a[href*=-emploi-recrutement-] img");
+            ajouter(offres, "rekrute.ma", titre, logo != null ? logo.attr("alt") : "", ville, card.text(),
+                    lien.absUrl("href"), extractEmail(card, card.text()));
+        }
+        return offres;
+    }
+
+    /** Résultats de recherche de type WordPress (structure non vérifiée sur le site réel). */
+    public List<OffreStage> parseDreamjob(Document doc, String baseUrl) {
+        List<OffreStage> offres = new ArrayList<>();
+        for (Element card : doc.select("article")) {
+            Element lien = card.selectFirst("h2 a[href], h3 a[href], .entry-title a[href]");
+            if (lien == null || !estStage(lien.text())) {
+                continue;
+            }
+            String description = firstNonBlankText(card, ".entry-content, .entry-summary, p");
+            ajouter(offres, "dreamjob.ma", lien.text(), firstNonBlankText(card, ".company, .entreprise"),
+                    firstNonBlankText(card, ".location, .ville"), description, lien.absUrl("href"),
+                    extractEmail(card, description));
+        }
+        return offres;
+    }
+
+    public List<OffreStage> parseMarocAnnonces(Document doc, String baseUrl) {
+        List<OffreStage> offres = new ArrayList<>();
+        for (Element lien : doc.select("a[href*=Offres-emploi/annonce/]")) {
+            String titre = lien.attr("title").isBlank() ? lien.text() : lien.attr("title").trim();
+            if (!estStage(titre)) {
+                continue;
+            }
+            Element card = lien.closest("li") != null ? lien.closest("li") : lien;
+            String texte = lien.text();
+            String ville = VILLES.stream()
+                    .filter(v -> texte.toLowerCase(Locale.ROOT).contains(v.toLowerCase(Locale.ROOT)))
+                    .findFirst().orElse(null);
+            Element logo = card.selectFirst("a[href*=/boutique/] img");
+            ajouter(offres, "marocannonces.com", titre, logo != null ? logo.attr("title") : "", ville, texte,
+                    lien.absUrl("href"), extractEmail(card, texte));
+        }
+        return offres;
+    }
+
+    private static boolean estStage(String texte) {
+        return STAGE_PATTERN.matcher(texte).find();
+    }
+
+    /** HTML (parfois encodé en entités) vers texte. */
+    private static String texteBrut(String html) {
+        String decode = html.startsWith("&lt;") ? Parser.unescapeEntities(html, false) : html;
+        return Jsoup.parse(decode).text();
+    }
+
+    private static void ajouter(List<OffreStage> offres, String source, String titre, String entreprise,
+                                String ville, String description, String url) {
+        ajouter(offres, source, titre, entreprise, ville, description, url, findEmailByRegex(description));
+    }
+
+    private static void ajouter(List<OffreStage> offres, String source, String titre, String entreprise,
+                                String ville, String description, String url, String email) {
+        if (titre == null || titre.isBlank() || url == null || !url.startsWith("http")) {
+            return;
+        }
+        OffreStage offre = new OffreStage();
+        offre.setTitre(truncate(titre, 200));
+        offre.setEntreprise(entreprise == null || entreprise.isBlank()
+                ? "Entreprise non précisée" : truncate(entreprise, 150));
+        offre.setVille(ville == null || ville.isBlank() ? null : truncate(ville, 100));
+        offre.setDescription(truncate(description, MAX_DESCRIPTION));
+        offre.setUrlUnique(truncate(url, 500));
+        offre.setEmailContact(email);
+        offre.setSource(source);
+        offre.setDatePublication(LocalDateTime.now());
+        offres.add(offre);
     }
 
     /** Extrait l'email de contact depuis un lien mailto: ou par regex dans le texte du bloc/description. */
