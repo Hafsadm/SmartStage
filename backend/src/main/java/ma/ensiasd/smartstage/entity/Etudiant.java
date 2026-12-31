@@ -24,6 +24,10 @@ public class Etudiant {
     @Column(name = "mot_de_passe_hash", nullable = false, length = 255)
     private String motDePasseHash;
 
+    /** STUDENT ou ADMIN (null sur les comptes antérieurs = STUDENT). */
+    @Column(name = "role", length = 20)
+    private String role = "STUDENT";
+
     @Column(name = "date_inscription", nullable = false)
     private LocalDateTime dateInscription;
 
@@ -39,6 +43,14 @@ public class Etudiant {
         if (dateInscription == null) {
             dateInscription = LocalDateTime.now();
         }
+    }
+
+    public String getRole() {
+        return role == null ? "STUDENT" : role;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
     }
 
     public Long getId() {

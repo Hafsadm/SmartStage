@@ -86,6 +86,11 @@ class ScraperServiceTest {
             protected Document fetchDocument(String url) {
                 return url.contains("stagiaires.ma") ? doc1 : doc2;
             }
+
+            @Override
+            protected String fetchJson(String url) {
+                return "{\"data\":[],\"jobs\":[]}";
+            }
         };
 
         RefreshResult firstRun = scraper.rafraichirOffres();
@@ -111,13 +116,62 @@ class ScraperServiceTest {
             protected Document fetchDocument(String url) throws IOException {
                 throw new IOException("Réseau indisponible simulé");
             }
+
+            @Override
+            protected String fetchJson(String url) throws IOException {
+                throw new IOException("Réseau indisponible simulé");
+            }
         };
 
         RefreshResult result = scraper.rafraichirOffres();
         assertEquals("SECOURS", result.getMode());
         assertTrue(result.getAjoutees() >= 30 && result.getAjoutees() <= 50);
         assertEquals(40, result.getTotalEnBase());
-        assertEquals(2, result.getAvertissements().size());
+        // 6 sources actives (dreamjob.ma est désactivée par défaut)
+        assertEquals(6, result.getAvertissements().size());
+    }
+
+    @Test
+    void parseLesApiInternationalesEtNeGardeQueLesStages() {
+        ScraperService scraper = new ScraperService();
+        String arbeitnow = "{\"data\":[{\"title\":\"Software Intern\",\"company_name\":\"A\",\"url\":\"https://a.example/1\","
+                + "\"location\":\"Berlin\",\"description\":\"&lt;p&gt;Java. rh@a.example&lt;/p&gt;\"},"
+                + "{\"title\":\"Senior International Manager\",\"url\":\"https://a.example/2\"}]}";
+        List<OffreStage> offres = scraper.parseArbeitnow(arbeitnow, true);
+        assertEquals(1, offres.size());
+        assertEquals("Java. rh@a.example", offres.get(0).getDescription());
+        assertEquals("rh@a.example", offres.get(0).getEmailContact());
+        assertEquals(2, scraper.parseArbeitnow(arbeitnow, false).size());
+
+        String remotive = "{\"jobs\":[{\"title\":\"Backend Developer\",\"job_type\":\"internship\","
+                + "\"company_name\":\"B\",\"url\":\"https://b.example/1\",\"description\":\"<p>Go</p>\"}]}";
+        assertEquals("remotive", scraper.parseRemotive(remotive, true).get(0).getSource());
+    }
+
+    @Test
+    void parseLesPortailsMarocains() {
+        ScraperService scraper = new ScraperService();
+        // Extraits reconstitués d'après le contenu des pages, pas des copies du HTML réel.
+        Document rekrute = Jsoup.parse("<ul><li><a href='/x-emploi-recrutement-1.html'><img alt='Novec'></a>"
+                + "<h2><a href='/offre-emploi-stage-pfe-1.html'>Stage PFE Data | Rabat (Maroc)</a></h2></li>"
+                + "<li><h2><a href='/offre-emploi-ingenieur-2.html'>Ingénieur | Rabat (Maroc)</a></h2>stage</li></ul>",
+                "https://www.rekrute.com/");
+        List<OffreStage> offres = scraper.parseRekrute(rekrute, rekrute.baseUri());
+        assertEquals(1, offres.size());
+        assertEquals("Stage PFE Data", offres.get(0).getTitre());
+        assertEquals("Rabat", offres.get(0).getVille());
+        assertEquals("Novec", offres.get(0).getEntreprise());
+
+        Document annonces = Jsoup.parse("<ul><li><a title='Stagiaire web' "
+                + "href='categorie/309/Offres-emploi/annonce/1/s.html'>Stagiaire web Agadir rh@c.ma</a></li></ul>",
+                "https://www.marocannonces.com/");
+        OffreStage offre = scraper.parseMarocAnnonces(annonces, annonces.baseUri()).get(0);
+        assertEquals("Agadir", offre.getVille());
+        assertEquals("rh@c.ma", offre.getEmailContact());
+
+        Document dream = Jsoup.parse("<article><h2><a href='/s1'>Stage développeur</a></h2><p>PHP</p></article>",
+                "https://www.dreamjob.ma/");
+        assertEquals(1, scraper.parseDreamjob(dream, dream.baseUri()).size());
     }
 
     private static Document loadSavedHtml(String resourcePath, String baseUri) throws IOException {

@@ -289,7 +289,7 @@ public class AuthService {
 
                 .claim("prenom", etudiant.getPrenom())
 
-                .claim("role", "ETUDIANT")
+                .claim("role", "ADMIN".equals(etudiant.getRole()) ? "ADMIN" : "ETUDIANT")
 
                 .issuedAt(Date.from(now))
 
